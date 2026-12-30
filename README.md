@@ -34,3 +34,6 @@ A simple full-stack Task Management web application built with **Spring Boot**, 
 5. Open your browser and go to: `http://localhost:8080`
     - *(Optional)* H2 Database Console: `http://localhost:8080/h2-console`
 
+Miray Büyüktepe-73681
+Selman Burak Uygurtürk-72922
+
