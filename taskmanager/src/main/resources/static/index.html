@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Task Manager</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #111827;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            padding: 18px 24px;
+            margin-bottom: 32px;
+        }
+
+        .header-inner {
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .stats-badge {
+            background: #eef2ff;
+            color: var(--primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #fafafa;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            align-self: flex-start;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Filters */
+        .tasks-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .tasks-header h2 {
+            margin-bottom: 0;
+        }
+
+        .filter-group {
+            display: flex;
+            background: var(--bg);
+            padding: 4px;
+            border-radius: 10px;
+            gap: 4px;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 7px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            color: var(--text);
+        }
+
+        .filter-btn.active {
+            background: var(--card-bg);
+            color: var(--primary);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Task List */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .task-item:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .task-item.completed {
+            background: #f9fafb;
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .task-item.completed .task-desc {
+            color: #9ca3af;
+        }
+
+        .task-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            accent-color: var(--success);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .task-content {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            word-break: break-word;
+        }
+
+        .task-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .task-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: var(--danger);
+            padding: 7px 12px;
+            font-size: 0.82rem;
+            border-radius: 7px;
+            flex-shrink: 0;
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 16px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            background: #f9fafb;
+            border-radius: 10px;
+            border: 1px dashed var(--border);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            header {
+                padding: 14px 16px;
+                margin-bottom: 20px;
+            }
+
+            .header-inner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .btn-primary {
+                width: 100%;
+            }
+
+            .tasks-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                justify-content: space-between;
+            }
+
+            .filter-btn {
+                flex: 1;
+                text-align: center;
+                padding: 8px 6px;
+            }
+
+            .task-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn-delete {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <h1>Smart Task Manager</h1>
+        <span class="stats-badge" id="statsBadge">0 tasks</span>
+    </div>
+</header>
+
+<main class="container">
+    <!-- Add Task Form -->
+    <section class="card">
+        <h2>Add New Task</h2>
+        <form id="taskForm" class="form-group">
+            <input type="text" id="taskTitle" placeholder="Task title" required>
+            <textarea id="taskDesc" placeholder="Task description (optional)"></textarea>
+            <button type="submit" class="btn btn-primary">Add Task</button>
+        </form>
+    </section>
+
+    <!-- Task List & Filters -->
+    <section class="card">
+        <div class="tasks-header">
+            <h2>My Tasks</h2>
+            <div class="filter-group">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="active">Active</button>
+                <button class="filter-btn" data-filter="completed">Completed</button>
+            </div>
+        </div>
+        <div id="taskList" class="task-list">
+            <div class="empty-state">No tasks yet.</div>
+        </div>
+    </section>
+</main>
+
+<script>
+    const API_URL = '/api/tasks';
+    let allTasks = [];
+    let currentFilter = 'all';
+
+    const taskForm = document.getElementById('taskForm');
+    const taskTitle = document.getElementById('taskTitle');
+    const taskDesc = document.getElementById('taskDesc');
+    const taskList = document.getElementById('taskList');
+    const statsBadge = document.getElementById('statsBadge');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    // Load tasks from backend
+    async function fetchTasks() {
+        try {
+            const res = await fetch(API_URL);
+            allTasks = await res.json();
+            renderTasks();
+        } catch (err) {
+            console.error('Error fetching tasks:', err);
+        }
+    }
+
+    // Render tasks based on active filter
+    function renderTasks() {
+        const activeCount = allTasks.filter(t => !t.completed).length;
+        statsBadge.textContent = `${activeCount} active / ${allTasks.length} total`;
+
+        let filteredTasks = allTasks;
+        if (currentFilter === 'active') {
+            filteredTasks = allTasks.filter(t => !t.completed);
+        } else if (currentFilter === 'completed') {
+            filteredTasks = allTasks.filter(t => t.completed);
+        }
+
+        if (filteredTasks.length === 0) {
+            const messages = {
+                all: 'No tasks yet. Add your first task above!',
+                active: 'No active tasks left.',
+                completed: 'No completed tasks yet.'
+            };
+            taskList.innerHTML = `<div class="empty-state">${messages[currentFilter]}</div>`;
+            return;
+        }
+
+        taskList.innerHTML = filteredTasks.map(task => `
+            <div class="task-item ${task.completed ? 'completed' : ''}">
+                <div class="task-left">
+                    <input type="checkbox" class="task-checkbox"
+                           ${task.completed ? 'checked' : ''}
+                           onchange="toggleTask(${task.id})">
+                    <div class="task-content">
+                        <div class="task-title">${escapeHtml(task.title || '')}</div>
+                        ${task.description ? `<div class="task-desc">${escapeHtml(task.description)}</div>` : ''}
+                    </div>
+                </div>
+                <button class="btn btn-delete" onclick="deleteTask(${task.id})">Delete</button>
+            </div>
+        `).join('');
+    }
+
+    // Add new task
+    taskForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = taskTitle.value.trim();
+        const description = taskDesc.value.trim();
+        if (!title) return;
+
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, description, completed: false })
+            });
+            if (res.ok) {
+                taskTitle.value = '';
+                taskDesc.value = '';
+                await fetchTasks();
+            }
+        } catch (err) {
+            console.error('Error adding task:', err);
+        }
+    });
+
+    // Toggle task completion
+    async function toggleTask(id) {
+        const task = allTasks.find(t => t.id === id);
+        if (!task) return;
+
+        try {
+            await fetch(`${API_URL}/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: task.title,
+                    description: task.description,
+                    completed: !task.completed
+                })
+            });
+            await fetchTasks();
+        } catch (err) {
+            console.error('Error updating task:', err);
+        }
+    }
+
+    // Delete task
+    async function deleteTask(id) {
+        try {
+            await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            await fetchTasks();
+        } catch (err) {
+            console.error('Error deleting task:', err);
+        }
+    }
+
+    // Filter button clicks
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.dataset.filter;
+            renderTasks();
+        });
+    });
+
+    // Prevent XSS
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Initial load
+    fetchTasks();
+</script>
+</body>
+</html>
